@@ -457,6 +457,9 @@ async function syncPhotosFile() {
 }
 
 async function loadLocalData() {
+  // Production loads seeded photos on demand from the site (no bulk download,
+  // minimal phone storage). Only the dev local mode still unzips photos.zip.
+  if (!LOCAL_MODE) return;
   const blobs = await imgGetAll();
   if (!Object.keys(blobs).length) {
     const zipRes = await fetch("./data/photos.zip");
@@ -596,7 +599,8 @@ async function recipeImageUrl(recipe) {
     }
     return null;
   }
-  return recipe.image ? (imageUrls[recipe.image] || null) : null;
+  // Seeded photos load on demand from the site; nothing bulk-downloads to the phone.
+  return recipe.image ? (imageUrls[recipe.image] || "./" + encodeURI(recipe.image)) : null;
 }
 
 /* ---------- UI ---------- */
@@ -639,7 +643,7 @@ function renderChips() {
 function thumbHtml(recipe) {
   const url = recipe.added
     ? (addedPhotoUrls[recipe.photoFileId || recipe.photoLocalId] || null)
-    : (recipe.image ? imageUrls[recipe.image] : null);
+    : (recipe.image ? (imageUrls[recipe.image] || "./" + encodeURI(recipe.image)) : null);
   if (url) return `<img class="thumb" src="${url}" alt="" loading="lazy">`;
   return `<div class="thumb-placeholder">🍲</div>`;
 }
