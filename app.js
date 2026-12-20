@@ -257,7 +257,7 @@ function setSyncStatus(text, ok) {
   if (el) { el.textContent = text; el.classList.toggle("ok", !!ok); }
 }
 function statusOffline() {
-  setSyncStatus(LOCAL_MODE ? "מצב מקומי · ללא סנכרון" : "לא מחובר · עובד מקומית", false);
+  setSyncStatus(LOCAL_MODE ? "מצב מקומי · ללא סנכרון" : "עובד מקומית · בלי סנכרון", false);
 }
 function statusSynced() {
   const t = new Date();
@@ -283,6 +283,7 @@ function initGis() {
           const waiters = tokenWaiters; tokenWaiters = [];
           if (resp && resp.access_token) {
             accessToken = resp.access_token;
+            kvSet("everSignedIn", true).catch(() => {});
             updateAuthBtn();
             waiters.forEach(w => w.resolve(accessToken));
             syncAll().catch(() => statusOffline());
@@ -297,7 +298,11 @@ function initGis() {
           statusOffline(); updateAuthBtn();
         }
       });
-      requestToken(false).catch(() => {}); // silent attempt on load
+      // Silent attempt only for someone who signed in before; first-time
+      // visitors get no sign-in prompt at all.
+      kvGet("everSignedIn").then(ever => {
+        if (ever) requestToken(false).catch(() => {});
+      }).catch(() => {});
     }
   }, 150);
   setTimeout(() => clearInterval(wait), 15000);
@@ -317,7 +322,7 @@ function updateAuthBtn() {
   const btn = document.getElementById("authBtn");
   if (LOCAL_MODE) { btn.hidden = true; return; }
   if (accessToken) { btn.textContent = "מחובר · יציאה"; btn.classList.add("signed"); }
-  else { btn.textContent = "התחברות לגוגל"; btn.classList.remove("signed"); }
+  else { btn.textContent = "סנכרון עם גוגל"; btn.classList.remove("signed"); }
 }
 
 /* ---------- Drive API ---------- */
@@ -452,9 +457,6 @@ async function syncPhotosFile() {
 }
 
 async function loadLocalData() {
-  const res = await fetch("./data/cookbook.json");
-  cookbook = await res.json();
-  await kvSet("cookbook", cookbook);
   const blobs = await imgGetAll();
   if (!Object.keys(blobs).length) {
     const zipRes = await fetch("./data/photos.zip");
@@ -849,7 +851,9 @@ function bindEvents() {
   $("authBtn").addEventListener("click", () => {
     if (accessToken) {
       google.accounts.oauth2.revoke(accessToken, () => {});
-      accessToken = null; updateAuthBtn(); statusOffline();
+      accessToken = null;
+      kvSet("everSignedIn", false).catch(() => {});
+      updateAuthBtn(); statusOffline();
     } else {
       requestToken(true).catch(() => toast("ההתחברות לא הצליחה"));
     }
@@ -960,7 +964,23 @@ async function init() {
     return;
   }
 
+  // Bundled-first: the app works fully without sign-in. Google sign-in is
+  // optional and only adds Drive sync on top.
+  try {
+    const res = await fetch("./data/cookbook.json");
+    const bundled = await res.json();
+    if (!cookbook || (bundled.version || 0) >= (cookbook.version || 0)) {
+      cookbook = bundled;
+      await kvSet("cookbook", cookbook);
+    }
+  } catch (e) { /* offline: keep the cached copy */ }
+  await refreshImageUrls().catch(() => {});
+  if (cookbook) renderAll();
   statusOffline();
+  loadLocalData()
+    .then(() => refreshImageUrls())
+    .then(() => { if (cookbook) renderAll(); })
+    .catch(() => { /* photos are best-effort */ });
   initGis();
 }
 
