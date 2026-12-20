@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>המתכונים של מירב</title>
+<meta name="description" content="אפליקציית המתכונים של מירב">
+<meta name="theme-color" content="#b5672a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="מתכונים">
+<link rel="stylesheet" href="styles.css">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="app-header">
+  <div class="header-row">
+    <h1>המתכונים של מירב</h1>
+    <button id="authBtn" class="auth-btn" type="button">התחברות לגוגל</button>
+  </div>
+  <div id="syncStatus" class="sync-status">טוען…</div>
+</header>
+
+<main id="homeView">
+  <div class="search-row">
+    <input id="searchInput" type="search" placeholder="חיפוש לפי שם, קטגוריה או מצרך" autocomplete="off">
+    <button id="randomBtn" class="random-btn" type="button">הפתיעי אותי</button>
+  </div>
+  <nav id="chips" class="chips" aria-label="מסננים"></nav>
+  <div id="listMeta" class="list-meta"></div>
+  <ul id="recipeList" class="recipe-list"></ul>
+  <div id="emptyMsg" class="empty-msg" hidden>לא נמצאו מתכונים</div>
+  <button id="addBtn" class="add-btn" type="button">+ הוספת מתכון</button>
+</main>
+
+<section id="recipeView" class="overlay" hidden>
+  <div class="overlay-bar">
+    <button id="backBtn" class="bar-btn" type="button">→ חזרה</button>
+    <button id="favBtn" class="bar-btn star" type="button" aria-label="מועדף">☆</button>
+  </div>
+  <div class="overlay-scroll">
+    <img id="recipePhoto" class="recipe-photo" alt="" hidden>
+    <h2 id="recipeTitle"></h2>
+    <div id="recipeBadges" class="badges"></div>
+    <div id="recipeBody" class="recipe-body"></div>
+    <div class="recipe-actions">
+      <button id="shareBtn" class="action-btn whatsapp" type="button">שיתוף בוואטסאפ</button>
+      <button id="copyBtn" class="action-btn" type="button">העתקת המתכון</button>
+      <button id="resetMarksBtn" class="action-btn" type="button">איפוס סימונים</button>
+      <button id="editBtn" class="action-btn" type="button" hidden>עריכת המתכון</button>
+      <button id="deleteBtn" class="action-btn danger" type="button" hidden>מחיקת המתכון</button>
+    </div>
+  </div>
+</section>
+
+<section id="formView" class="overlay" hidden>
+  <div class="overlay-bar">
+    <button id="formBackBtn" class="bar-btn" type="button">→ חזרה</button>
+    <span id="formTitle" class="bar-title">מתכון חדש</span>
+  </div>
+  <div class="overlay-scroll">
+    <form id="recipeForm">
+      <label>שם המתכון
+        <input id="fTitle" type="text" required>
+      </label>
+      <label>קטגוריה
+        <select id="fCat"></select>
+      </label>
+      <label id="fCatFreeWrap" hidden>קטגוריה חופשית
+        <input id="fCatFree" type="text">
+      </label>
+      <label>מצרכים (שורה לכל מצרך)
+        <textarea id="fIng" rows="7" placeholder="2 כוסות קמח&#10;1 כפית מלח"></textarea>
+      </label>
+      <label>אופן ההכנה (שורה לכל שלב)
+        <textarea id="fSteps" rows="7" placeholder="מערבבים את כל המצרכים&#10;אופים 30 דקות"></textarea>
+      </label>
+      <label>תמונה (לא חובה)
+        <input id="fPhoto" type="file" accept="image/*">
+      </label>
+      <img id="fPhotoPreview" class="photo-preview" alt="" hidden>
+      <button class="action-btn primary" type="submit">שמירת המתכון</button>
+    </form>
+  </div>
+</section>
+
+<div id="toast" class="toast" hidden></div>
+</body>
+</html>
