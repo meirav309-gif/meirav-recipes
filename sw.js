@@ -1,6 +1,6 @@
 /* המתכונים של מירב - service worker
    App shell: cache-first. Drive API: network only, never cached (IndexedDB holds data). */
-const CACHE = "meirav-recipes-shell-v3";
+const CACHE = "meirav-recipes-shell-v4";
 const SHELL = [
   "./",
   "./index.html",

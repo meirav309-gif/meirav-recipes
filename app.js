@@ -551,9 +551,9 @@ async function syncAll() {
     renderAll();
     lastSyncAt = Date.now();
     statusSynced();
-    syncPhotosFile()
-      .then(() => { renderAll(); })
-      .catch(() => { /* photos are best-effort; retry on next sync */ });
+    // Seeded photos load on demand from the site (recipeImageUrl); never bulk
+    // download photos.zip to the phone. Meirav chose light storage over
+    // offline use on 2026-12-20, so sign-in sync must not add ~19MB.
   } catch (e) {
     statusOffline();
     throw e;
